@@ -5,6 +5,7 @@ import (
 	"image"
 	"io"
 
+	"github.com/mokiat/gblob"
 	"github.com/mokiat/goexr/exr/internal/exr"
 )
 
@@ -17,8 +18,10 @@ func init() {
 //
 // This function supports all version 2 EXR images.
 func DecodeConfig(in io.Reader) (image.Config, error) {
+	reader := gblob.NewLittleEndianReader(in)
+
 	var magic exr.Magic
-	if err := exr.ReadMagic(in, &magic); err != nil {
+	if err := exr.ReadMagic(reader, &magic); err != nil {
 		return image.Config{}, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
@@ -51,11 +54,13 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 // Only a limited set of EXR image types are supported at the moment.
 // The main restrictions are as follows, though others apply as well:
 //
-// 	- They have to be single-part scan line images.
-// 	- They have to use no compression or zip compression.
+//   - They have to be single-part scan line images.
+//   - They have to use no compression or zip compression.
 func Decode(in io.Reader) (image.Image, error) {
+	reader := gblob.NewLittleEndianReader(in)
+
 	var magic exr.Magic
-	if err := exr.ReadMagic(in, &magic); err != nil {
+	if err := exr.ReadMagic(reader, &magic); err != nil {
 		return nil, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
