@@ -21,7 +21,7 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 	reader := gblob.NewLittleEndianReader(in)
 
 	var magic exr.Magic
-	if err := exr.ReadMagic(reader, &magic); err != nil {
+	if err := magic.ReadFrom(reader); err != nil {
 		return image.Config{}, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
@@ -60,7 +60,7 @@ func Decode(in io.Reader) (image.Image, error) {
 	reader := gblob.NewLittleEndianReader(in)
 
 	var magic exr.Magic
-	if err := exr.ReadMagic(reader, &magic); err != nil {
+	if err := magic.ReadFrom(reader); err != nil {
 		return nil, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {

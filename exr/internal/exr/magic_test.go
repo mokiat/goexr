@@ -13,7 +13,7 @@ import (
 
 var _ = Describe("Magic", func() {
 
-	Describe("ReadMagic", func() {
+	Describe("ReadFrom", func() {
 		var (
 			in    *bytes.Reader
 			magic exr.Magic
@@ -22,7 +22,7 @@ var _ = Describe("Magic", func() {
 
 		JustBeforeEach(func() {
 			magic = exr.Magic{0xAA, 0xBB, 0xCC, 0xDD}
-			err = exr.ReadMagic(gblob.NewLittleEndianReader(in), &magic)
+			err = magic.ReadFrom(gblob.NewLittleEndianReader(in))
 		})
 
 		When("the input starts with the magic sequence", func() {
