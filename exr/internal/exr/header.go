@@ -14,7 +14,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 	for {
 		var attributeName AttributeName
 		if err := attributeName.ReadFrom(reader); err != nil {
-			return fmt.Errorf("error reading attribute name: %w", err)
+			return fmt.Errorf("reading attribute name: %w", err)
 		}
 		if attributeName == "" {
 			return nil
@@ -22,17 +22,17 @@ func ReadHeader(in io.Reader, target *Header) error {
 
 		var attributeType AttributeType
 		if err := attributeType.ReadFrom(reader); err != nil {
-			return fmt.Errorf("error reading attribute type: %w", err)
+			return fmt.Errorf("reading attribute type: %w", err)
 		}
 
 		var attributeSize int32
 		if err := Read(in, &attributeSize); err != nil {
-			return fmt.Errorf("error reading attribute size: %w", err)
+			return fmt.Errorf("reading attribute size: %w", err)
 		}
 
 		attributeValue := make([]byte, attributeSize)
 		if err := Read(in, &attributeValue); err != nil {
-			return fmt.Errorf("error reading attribute value: %w", err)
+			return fmt.Errorf("reading attribute value: %w", err)
 		}
 
 		switch attributeName {
@@ -40,8 +40,8 @@ func ReadHeader(in io.Reader, target *Header) error {
 			if attributeType != AttributeTypeChannelList {
 				return fmt.Errorf("incorrect channels attribute type %q", attributeType)
 			}
-			if err := ReadChannelList(bytes.NewReader(attributeValue), &target.Channels); err != nil {
-				return fmt.Errorf("error reading channels: %w", err)
+			if err := target.Channels.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(attributeValue))); err != nil {
+				return fmt.Errorf("reading channels: %w", err)
 			}
 
 		case AttributeNameCompression:
@@ -49,7 +49,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 				return fmt.Errorf("incorrect compression attribute type %q", attributeType)
 			}
 			if err := target.Compression.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(attributeValue))); err != nil {
-				return fmt.Errorf("error reading compression: %w", err)
+				return fmt.Errorf("reading compression: %w", err)
 			}
 
 		case AttributeNameDataWindow:
@@ -57,7 +57,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 				return fmt.Errorf("incorrect data window attribute type %q", attributeType)
 			}
 			if err := ReadBox2i(bytes.NewReader(attributeValue), &target.DataWindow); err != nil {
-				return fmt.Errorf("error reading data window: %w", err)
+				return fmt.Errorf("reading data window: %w", err)
 			}
 
 		case AttributeNameDisplayWindow:
@@ -65,7 +65,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 				return fmt.Errorf("incorrect display window attribute type %q", attributeType)
 			}
 			if err := ReadBox2i(bytes.NewReader(attributeValue), &target.DisplayWindow); err != nil {
-				return fmt.Errorf("error reading display window: %w", err)
+				return fmt.Errorf("reading display window: %w", err)
 			}
 
 		case AttributeNameLineOrder:
@@ -73,7 +73,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 				return fmt.Errorf("incorrect line order attribute type %q", attributeType)
 			}
 			if err := target.LineOrder.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(attributeValue))); err != nil {
-				return fmt.Errorf("error reading line order: %w", err)
+				return fmt.Errorf("reading line order: %w", err)
 			}
 
 		default:
