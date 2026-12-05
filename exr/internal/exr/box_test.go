@@ -82,7 +82,11 @@ var _ = Describe("Box2i", func() {
 				Expect(box).To(Equal(exr.Box2i{XMin: 111, YMin: 222, XMax: 333, YMax: 444}))
 			})
 		})
+	})
 
+	// This table builds its own input for each entry, so it must not share
+	// the container above, whose JustBeforeEach reads from in.
+	Describe("ReadFrom with an input per entry", func() {
 		DescribeTable("returns an error naming the field when the input ends early",
 			func(length int, field string, expected exr.Box2i) {
 				data := boxBytes(1, 2, 3, 4)

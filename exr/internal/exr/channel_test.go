@@ -155,18 +155,6 @@ var _ = Describe("Channel", func() {
 			})
 		})
 
-		DescribeTable("reads any non-zero linear byte as true",
-			func(linear byte, expected bool) {
-				data := channelBytes("Y", int32(exr.PixelTypeFloat), linear, 1, 1)
-				var channel exr.Channel
-				Expect(channel.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(data)))).To(Succeed())
-				Expect(channel.Linear).To(Equal(expected))
-			},
-			Entry("zero", byte(0x00), false),
-			Entry("one", byte(0x01), true),
-			Entry("other value", byte(0x80), true),
-		)
-
 		When("the reserved bytes are not zero", func() {
 			BeforeEach(func() {
 				data := channelBytes("B", int32(exr.PixelTypeUint), 1, 4, 4)
@@ -209,6 +197,22 @@ var _ = Describe("Channel", func() {
 				Expect(in.Len()).To(Equal(1))
 			})
 		})
+	})
+
+	// These tables build their own input for each entry, so they must not
+	// share the container above, whose JustBeforeEach reads from in.
+	Describe("Channel.ReadFrom with an input per entry", func() {
+		DescribeTable("reads any non-zero linear byte as true",
+			func(linear byte, expected bool) {
+				data := channelBytes("Y", int32(exr.PixelTypeFloat), linear, 1, 1)
+				var channel exr.Channel
+				Expect(channel.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(data)))).To(Succeed())
+				Expect(channel.Linear).To(Equal(expected))
+			},
+			Entry("zero", byte(0x00), false),
+			Entry("one", byte(0x01), true),
+			Entry("other value", byte(0x80), true),
+		)
 
 		DescribeTable("returns an error when the input ends early",
 			func(length int) {
