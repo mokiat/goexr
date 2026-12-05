@@ -37,7 +37,7 @@ func (d *nopPixelData) Float32(x, y int) float32 {
 
 func NewUint32PixelData(window Box2i, xSampling, ySampling int32) PixelData {
 	return &uint32PixelData{
-		width: window.Width() / xSampling,
+		width: int32(window.Width()) / xSampling,
 	}
 }
 
@@ -61,8 +61,8 @@ func (d *uint32PixelData) Float32(x, y int) float32 {
 }
 
 func NewFloat16PixelData(window Box2i, xSampling, ySampling int32) PixelData {
-	width := window.Width() / xSampling
-	height := window.Height() / ySampling
+	width := int32(window.Width()) / xSampling
+	height := int32(window.Height()) / ySampling
 	return &float16PixelData{
 		window:    window,
 		xSampling: xSampling,
@@ -79,12 +79,12 @@ type float16PixelData struct {
 }
 
 func (d *float16PixelData) LineSize() int32 {
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 	return width * 2
 }
 
 func (d *float16PixelData) ReadLine(in io.Reader, y int32) error {
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 	y = (y - d.window.YMin) / d.ySampling
 	offset := y * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
@@ -96,7 +96,7 @@ func (d *float16PixelData) ReadLine(in io.Reader, y int32) error {
 func (d *float16PixelData) Float32(x, y int) float32 {
 	offX := (int32(x) - d.window.XMin) / d.xSampling
 	offY := (int32(y) - d.window.YMin) / d.ySampling
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 
 	value := d.pixels[offX+width*offY]
 	if value.IsInf(0) {
@@ -109,8 +109,8 @@ func (d *float16PixelData) Float32(x, y int) float32 {
 }
 
 func NewFloat32PixelData(window Box2i, xSampling, ySampling int32) PixelData {
-	width := window.Width() / xSampling
-	height := window.Height() / ySampling
+	width := int32(window.Width()) / xSampling
+	height := int32(window.Height()) / ySampling
 	return &float32PixelData{
 		window:    window,
 		xSampling: xSampling,
@@ -127,12 +127,12 @@ type float32PixelData struct {
 }
 
 func (d *float32PixelData) LineSize() int32 {
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 	return width * 4
 }
 
 func (d *float32PixelData) ReadLine(in io.Reader, y int32) error {
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 	y = (y - d.window.YMin) / d.ySampling
 	offset := y * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
@@ -144,6 +144,6 @@ func (d *float32PixelData) ReadLine(in io.Reader, y int32) error {
 func (d *float32PixelData) Float32(x, y int) float32 {
 	offX := (int32(x) - d.window.XMin) / d.xSampling
 	offY := (int32(y) - d.window.YMin) / d.ySampling
-	width := d.window.Width() / d.xSampling
+	width := int32(d.window.Width()) / d.xSampling
 	return d.pixels[offX+width*offY]
 }

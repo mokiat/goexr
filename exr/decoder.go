@@ -43,8 +43,8 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 
 	return image.Config{
 		ColorModel: RGBAModel,
-		Width:      int(header.DisplayWindow.Width()),
-		Height:     int(header.DisplayWindow.Height()),
+		Width:      header.DisplayWindow.Width(),
+		Height:     header.DisplayWindow.Height(),
 	}, nil
 }
 
