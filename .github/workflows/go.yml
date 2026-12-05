@@ -1,0 +1,38 @@
+name: Go
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Verify Modules
+        run: |
+          go mod tidy -diff
+          go mod verify
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Run Tests
+        run: go tool ginkgo -r -randomize-all -fail-on-pending -race
