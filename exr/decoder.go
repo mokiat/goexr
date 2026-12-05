@@ -29,10 +29,10 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 	}
 
 	var version exr.Version
-	if err := exr.ReadVersion(in, &version); err != nil {
+	if err := version.ReadFrom(reader); err != nil {
 		return image.Config{}, fmt.Errorf("error reading version: %w", err)
 	}
-	if version.Number() != exr.SupportedVersion {
+	if !version.IsSupported() {
 		return image.Config{}, fmt.Errorf("unsupported version %d", version.Number())
 	}
 
@@ -68,13 +68,13 @@ func Decode(in io.Reader) (image.Image, error) {
 	}
 
 	var version exr.Version
-	if err := exr.ReadVersion(in, &version); err != nil {
+	if err := version.ReadFrom(reader); err != nil {
 		return nil, fmt.Errorf("error reading version: %w", err)
 	}
-	if version.Number() != exr.SupportedVersion {
+	if !version.IsSupported() {
 		return nil, fmt.Errorf("unsupported version %d", version.Number())
 	}
-	if version.HasFlag(exr.FlagSingleTile) {
+	if version.HasFlag(exr.FlagTiled) {
 		return nil, fmt.Errorf("tiled format not supported")
 	}
 	if version.HasFlag(exr.FlagNonImage) {

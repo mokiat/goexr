@@ -70,7 +70,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 			if attributeType != AttributeTypeLineOrder {
 				return fmt.Errorf("incorrect line order attribute type %q", attributeType)
 			}
-			if err := ReadLineOrder(bytes.NewReader(attributeValue), &target.LineOrder); err != nil {
+			if err := ReadLineOrder(gblob.NewLittleEndianReader(bytes.NewReader(attributeValue)), &target.LineOrder); err != nil {
 				return fmt.Errorf("error reading line order: %w", err)
 			}
 

@@ -2,12 +2,11 @@ package exr
 
 import (
 	"fmt"
-	"io"
+
+	"github.com/mokiat/gblob"
 )
 
-func ReadLineOrder(in io.Reader, target *LineOrder) error {
-	return Read(in, target)
-}
+type LineOrder uint8
 
 const (
 	LineOrderIncreasingY LineOrder = 0
@@ -15,7 +14,14 @@ const (
 	LineOrderRandomY     LineOrder = 2
 )
 
-type LineOrder uint8
+func ReadLineOrder(in gblob.TypedReader, target *LineOrder) error {
+	order, err := in.ReadUint8()
+	if err != nil {
+		return err
+	}
+	*target = LineOrder(order)
+	return nil
+}
 
 func (o LineOrder) String() string {
 	switch o {
