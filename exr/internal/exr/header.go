@@ -48,7 +48,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 			if attributeType != AttributeTypeCompression {
 				return fmt.Errorf("incorrect compression attribute type %q", attributeType)
 			}
-			if err := ReadCompression(bytes.NewReader(attributeValue), &target.Compression); err != nil {
+			if err := target.Compression.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(attributeValue))); err != nil {
 				return fmt.Errorf("error reading compression: %w", err)
 			}
 
