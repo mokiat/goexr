@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+
+	"github.com/mokiat/gblob"
 )
 
 func ReadHeader(in io.Reader, target *Header) error {
 	for {
 		var attributeName AttributeName
-		if err := ReadAttributeName(in, &attributeName); err != nil {
+		if err := ReadAttributeName(gblob.NewLittleEndianReader(in), &attributeName); err != nil {
 			return fmt.Errorf("error reading attribute name: %w", err)
 		}
 		if attributeName == "" {
@@ -17,7 +19,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 		}
 
 		var attributeType AttributeType
-		if err := ReadAttributeType(in, &attributeType); err != nil {
+		if err := ReadAttributeType(gblob.NewLittleEndianReader(in), &attributeType); err != nil {
 			return fmt.Errorf("error reading attribute type: %w", err)
 		}
 

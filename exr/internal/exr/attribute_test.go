@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 
+	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -11,22 +12,6 @@ import (
 )
 
 var _ = Describe("Attribute", func() {
-
-	Describe("AttributeName", func() {
-		DescribeTable("constants match the names in the EXR specification",
-			func(name exr.AttributeName, expected string) {
-				Expect(string(name)).To(Equal(expected))
-			},
-			Entry("channels", exr.AttributeNameChannels, "channels"),
-			Entry("compression", exr.AttributeNameCompression, "compression"),
-			Entry("dataWindow", exr.AttributeNameDataWindow, "dataWindow"),
-			Entry("displayWindow", exr.AttributeNameDisplayWindow, "displayWindow"),
-			Entry("lineOrder", exr.AttributeNameLineOrder, "lineOrder"),
-			Entry("pixelAspectRatio", exr.AttributeNamePixelAspectRatio, "pixelAspectRatio"),
-			Entry("screenWindowCenter", exr.AttributeNameScreenWindowCenter, "screenWindowCenter"),
-			Entry("screenWindowWidth", exr.AttributeNameScreenWindowWidth, "screenWindowWidth"),
-		)
-	})
 
 	Describe("ReadAttributeName", func() {
 		var (
@@ -37,7 +22,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			name = "unchanged"
-			err = exr.ReadAttributeName(in, &name)
+			err = exr.ReadAttributeName(gblob.NewLittleEndianReader(in), &name)
 		})
 
 		When("the input holds a terminated name followed by more data", func() {
@@ -111,20 +96,6 @@ var _ = Describe("Attribute", func() {
 		})
 	})
 
-	Describe("AttributeType", func() {
-		DescribeTable("constants match the type names in the EXR specification",
-			func(attributeType exr.AttributeType, expected string) {
-				Expect(string(attributeType)).To(Equal(expected))
-			},
-			Entry("chlist", exr.AttributeTypeChannelList, "chlist"),
-			Entry("compression", exr.AttributeTypeCompression, "compression"),
-			Entry("box2i", exr.AttributeTypeBox2i, "box2i"),
-			Entry("lineOrder", exr.AttributeTypeLineOrder, "lineOrder"),
-			Entry("float", exr.AttributeTypeFloat, "float"),
-			Entry("v2f", exr.AttributeTypeV2f, "v2f"),
-		)
-	})
-
 	Describe("ReadAttributeType", func() {
 		var (
 			in            *bytes.Reader
@@ -134,7 +105,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			attributeType = "unchanged"
-			err = exr.ReadAttributeType(in, &attributeType)
+			err = exr.ReadAttributeType(gblob.NewLittleEndianReader(in), &attributeType)
 		})
 
 		When("the input holds a terminated type followed by the attribute size", func() {

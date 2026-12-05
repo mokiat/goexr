@@ -1,6 +1,6 @@
 package exr
 
-import "io"
+import "github.com/mokiat/gblob"
 
 // AttributeName is the name of an EXR header attribute.
 //
@@ -50,7 +50,7 @@ const (
 //
 // The name length is not limited, so a missing terminator causes the rest of
 // in to be read. If in ends before the terminator, an error is returned.
-func ReadAttributeName(in io.Reader, target *AttributeName) error {
+func ReadAttributeName(in gblob.TypedReader, target *AttributeName) error {
 	return ReadNullTerminatedString(in, target)
 }
 
@@ -89,6 +89,6 @@ const (
 //
 // The length is not limited, so a missing terminator causes the rest of in to
 // be read. If in ends before the terminator, an error is returned.
-func ReadAttributeType(in io.Reader, target *AttributeType) error {
+func ReadAttributeType(in gblob.TypedReader, target *AttributeType) error {
 	return ReadNullTerminatedString(in, target)
 }

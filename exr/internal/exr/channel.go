@@ -3,13 +3,15 @@ package exr
 import (
 	"fmt"
 	"io"
+
+	"github.com/mokiat/gblob"
 )
 
 func ReadChannelList(in io.Reader, target *ChannelList) error {
 	var channels []Channel
 	for {
 		var channel Channel
-		if err := ReadNullTerminatedString(in, &channel.Name); err != nil {
+		if err := ReadNullTerminatedString(gblob.NewLittleEndianReader(in), &channel.Name); err != nil {
 			return fmt.Errorf("error reading channel name: %w", err)
 		}
 		if channel.Name == "" {
