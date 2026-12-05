@@ -44,14 +44,15 @@ const (
 	AttributeNameScreenWindowWidth AttributeName = "screenWindowWidth"
 )
 
-// ReadAttributeName reads a null-terminated attribute name from in into
-// target. The terminating null byte is consumed but is not part of the name.
-// An empty name means that the end of the header was reached.
+// ReadFrom reads a null-terminated attribute name from in into n. The
+// terminating null byte is consumed but is not part of the name. An empty
+// name means that the end of the header was reached.
 //
 // The name length is not limited, so a missing terminator causes the rest of
-// in to be read. If in ends before the terminator, an error is returned.
-func ReadAttributeName(in gblob.TypedReader, target *AttributeName) error {
-	return ReadNullTerminatedString(in, target)
+// in to be read. If in ends before the terminator, an error is returned and
+// n is left unchanged.
+func (n *AttributeName) ReadFrom(in gblob.TypedReader) error {
+	return ReadNullTerminatedString(in, n)
 }
 
 // AttributeType is the type name of an EXR header attribute, such as "box2i".
@@ -83,12 +84,12 @@ const (
 	AttributeTypeV2f AttributeType = "v2f"
 )
 
-// ReadAttributeType reads a null-terminated attribute type name from in into
-// target. The terminating null byte is consumed but is not part of the type
-// name.
+// ReadFrom reads a null-terminated attribute type name from in into t. The
+// terminating null byte is consumed but is not part of the type name.
 //
 // The length is not limited, so a missing terminator causes the rest of in to
-// be read. If in ends before the terminator, an error is returned.
-func ReadAttributeType(in gblob.TypedReader, target *AttributeType) error {
-	return ReadNullTerminatedString(in, target)
+// be read. If in ends before the terminator, an error is returned and t is
+// left unchanged.
+func (t *AttributeType) ReadFrom(in gblob.TypedReader) error {
+	return ReadNullTerminatedString(in, t)
 }

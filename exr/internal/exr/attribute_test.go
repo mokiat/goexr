@@ -13,7 +13,7 @@ import (
 
 var _ = Describe("Attribute", func() {
 
-	Describe("ReadAttributeName", func() {
+	Describe("AttributeName.ReadFrom", func() {
 		var (
 			in   *bytes.Reader
 			name exr.AttributeName
@@ -22,7 +22,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			name = "unchanged"
-			err = exr.ReadAttributeName(gblob.NewLittleEndianReader(in), &name)
+			err = name.ReadFrom(gblob.NewLittleEndianReader(in))
 		})
 
 		When("the input holds a terminated name followed by more data", func() {
@@ -96,7 +96,7 @@ var _ = Describe("Attribute", func() {
 		})
 	})
 
-	Describe("ReadAttributeType", func() {
+	Describe("AttributeType.ReadFrom", func() {
 		var (
 			in            *bytes.Reader
 			attributeType exr.AttributeType
@@ -105,7 +105,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			attributeType = "unchanged"
-			err = exr.ReadAttributeType(gblob.NewLittleEndianReader(in), &attributeType)
+			err = attributeType.ReadFrom(gblob.NewLittleEndianReader(in))
 		})
 
 		When("the input holds a terminated type followed by the attribute size", func() {

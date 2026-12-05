@@ -9,9 +9,11 @@ import (
 )
 
 func ReadHeader(in io.Reader, target *Header) error {
+	reader := gblob.NewLittleEndianReader(in)
+
 	for {
 		var attributeName AttributeName
-		if err := ReadAttributeName(gblob.NewLittleEndianReader(in), &attributeName); err != nil {
+		if err := attributeName.ReadFrom(reader); err != nil {
 			return fmt.Errorf("error reading attribute name: %w", err)
 		}
 		if attributeName == "" {
@@ -19,7 +21,7 @@ func ReadHeader(in io.Reader, target *Header) error {
 		}
 
 		var attributeType AttributeType
-		if err := ReadAttributeType(gblob.NewLittleEndianReader(in), &attributeType); err != nil {
+		if err := attributeType.ReadFrom(reader); err != nil {
 			return fmt.Errorf("error reading attribute type: %w", err)
 		}
 
