@@ -56,6 +56,14 @@ func (i *Input) ReadInt32() (int32, error) {
 	return i.delegate.ReadInt32()
 }
 
+// ReadUint64 reads a little-endian uint64. If the input holds fewer than
+// eight bytes, it returns io.EOF when empty and io.ErrUnexpectedEOF
+// otherwise.
+func (i *Input) ReadUint64() (uint64, error) {
+	i.offset += 8
+	return i.delegate.ReadUint64()
+}
+
 // ReadBytes reads exactly len(data) bytes into data. If the input holds
 // fewer bytes, it returns io.EOF when empty and io.ErrUnexpectedEOF
 // otherwise, in which case data may be partially overwritten.

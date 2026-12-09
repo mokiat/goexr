@@ -150,7 +150,7 @@ func Decode(r io.Reader) (image.Image, error) {
 
 	chunkCount := exr.ChunkCount(dataWindow, compression)
 
-	if err := exr.ReadOffsets(r, chunkCount); err != nil {
+	if err := exr.ReadOffsets(in, chunkCount); err != nil {
 		return nil, fmt.Errorf("error reading offsets: %w", err)
 	}
 
