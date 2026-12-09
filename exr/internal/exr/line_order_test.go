@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -22,7 +21,7 @@ var _ = Describe("LineOrder", func() {
 
 		JustBeforeEach(func() {
 			lineOrder = exr.LineOrder(0xAA)
-			err = lineOrder.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = lineOrder.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a known line order followed by more data", func() {

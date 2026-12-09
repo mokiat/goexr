@@ -2,8 +2,6 @@ package exr
 
 import (
 	"fmt"
-
-	"github.com/mokiat/gblob"
 )
 
 // PixelType is the data type of the samples in an image channel. It is
@@ -26,7 +24,7 @@ const (
 // The value is not validated, so it can be outside the known pixel types.
 // If in holds fewer than four bytes, an error is returned and t is left
 // unchanged.
-func (t *PixelType) ReadFrom(in gblob.TypedReader) error {
+func (t *PixelType) ReadFrom(in *Input) error {
 	value, err := in.ReadInt32()
 	if err != nil {
 		return err
@@ -84,11 +82,13 @@ type Channel struct {
 //
 // If in ends early, an error is returned and c may be partially
 // overwritten.
-func (c *Channel) ReadFrom(in gblob.TypedReader) error {
-	if err := ReadNullTerminatedString(in, &c.Name); err != nil {
+func (c *Channel) ReadFrom(in *Input) error {
+	name, err := in.ReadNullTerminatedString()
+	if err != nil {
 		return fmt.Errorf("reading name: %w", err)
 	}
-	if c.Name == "" {
+	c.Name = name
+	if name == "" {
 		return nil
 	}
 	if err := c.PixelType.ReadFrom(in); err != nil {
@@ -125,7 +125,7 @@ type ChannelList []Channel
 //
 // If in ends before the terminator, an error is returned and l is left
 // unchanged.
-func (l *ChannelList) ReadFrom(in gblob.TypedReader) error {
+func (l *ChannelList) ReadFrom(in *Input) error {
 	var channels []Channel
 	for {
 		var channel Channel

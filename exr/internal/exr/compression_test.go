@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -22,7 +21,7 @@ var _ = Describe("Compression", func() {
 
 		JustBeforeEach(func() {
 			compression = exr.Compression(0xAA)
-			err = compression.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = compression.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a known compression followed by more data", func() {

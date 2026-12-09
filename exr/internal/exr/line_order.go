@@ -2,8 +2,6 @@ package exr
 
 import (
 	"fmt"
-
-	"github.com/mokiat/gblob"
 )
 
 // LineOrder is the order in which the scan line blocks of an EXR image are
@@ -29,7 +27,7 @@ const (
 //
 // The value is not validated, so it can be outside the known line orders.
 // If in is empty, io.EOF is returned and o is left unchanged.
-func (o *LineOrder) ReadFrom(in gblob.TypedReader) error {
+func (o *LineOrder) ReadFrom(in *Input) error {
 	order, err := in.ReadUint8()
 	if err != nil {
 		return err

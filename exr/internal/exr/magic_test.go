@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -22,7 +21,7 @@ var _ = Describe("Magic", func() {
 
 		JustBeforeEach(func() {
 			magic = exr.Magic{0xAA, 0xBB, 0xCC, 0xDD}
-			err = magic.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = magic.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input starts with the magic sequence", func() {

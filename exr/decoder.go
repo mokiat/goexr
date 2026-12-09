@@ -5,7 +5,6 @@ import (
 	"image"
 	"io"
 
-	"github.com/mokiat/gblob"
 	"github.com/mokiat/goexr/exr/internal/exr"
 )
 
@@ -17,11 +16,11 @@ func init() {
 // decoding the entire image.
 //
 // This function supports all version 2 EXR images.
-func DecodeConfig(in io.Reader) (image.Config, error) {
-	reader := gblob.NewLittleEndianReader(in)
+func DecodeConfig(r io.Reader) (image.Config, error) {
+	in := exr.InputFromReader(r)
 
 	var magic exr.Magic
-	if err := magic.ReadFrom(reader); err != nil {
+	if err := magic.ReadFrom(in); err != nil {
 		return image.Config{}, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
@@ -29,7 +28,7 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 	}
 
 	var version exr.Version
-	if err := version.ReadFrom(reader); err != nil {
+	if err := version.ReadFrom(in); err != nil {
 		return image.Config{}, fmt.Errorf("error reading version: %w", err)
 	}
 	if !version.IsSupported() {
@@ -37,7 +36,7 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 	}
 
 	var header exr.Header
-	if err := exr.ReadHeader(in, &header); err != nil {
+	if err := header.ReadFrom(in); err != nil {
 		return image.Config{}, fmt.Errorf("error reading header: %w", err)
 	}
 
@@ -56,11 +55,11 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 //
 //   - They have to be single-part scan line images.
 //   - They have to use no compression or zip compression.
-func Decode(in io.Reader) (image.Image, error) {
-	reader := gblob.NewLittleEndianReader(in)
+func Decode(r io.Reader) (image.Image, error) {
+	in := exr.InputFromReader(r)
 
 	var magic exr.Magic
-	if err := magic.ReadFrom(reader); err != nil {
+	if err := magic.ReadFrom(in); err != nil {
 		return nil, fmt.Errorf("error reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
@@ -68,7 +67,7 @@ func Decode(in io.Reader) (image.Image, error) {
 	}
 
 	var version exr.Version
-	if err := version.ReadFrom(reader); err != nil {
+	if err := version.ReadFrom(in); err != nil {
 		return nil, fmt.Errorf("error reading version: %w", err)
 	}
 	if !version.IsSupported() {
@@ -85,7 +84,7 @@ func Decode(in io.Reader) (image.Image, error) {
 	}
 
 	var header exr.Header
-	if err := exr.ReadHeader(in, &header); err != nil {
+	if err := header.ReadFrom(in); err != nil {
 		return nil, fmt.Errorf("error reading header: %w", err)
 	}
 
@@ -151,12 +150,12 @@ func Decode(in io.Reader) (image.Image, error) {
 
 	chunkCount := exr.ChunkCount(dataWindow, compression)
 
-	if err := exr.ReadOffsets(in, chunkCount); err != nil {
+	if err := exr.ReadOffsets(r, chunkCount); err != nil {
 		return nil, fmt.Errorf("error reading offsets: %w", err)
 	}
 
 	for i := 0; i < chunkCount; i++ {
-		if err := exr.ReadScanLineBlock(in, dataWindow, compression, decompressor, dataChannels); err != nil {
+		if err := exr.ReadScanLineBlock(r, dataWindow, compression, decompressor, dataChannels); err != nil {
 			return nil, fmt.Errorf("error reading scan line block: %w", err)
 		}
 	}

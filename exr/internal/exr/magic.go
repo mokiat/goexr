@@ -1,7 +1,5 @@
 package exr
 
-import "github.com/mokiat/gblob"
-
 // Extension is the file extension, without the leading dot, used by
 // OpenEXR image files.
 const Extension = "exr"
@@ -19,7 +17,7 @@ type Magic [4]byte
 // empty, io.ErrUnexpectedEOF if it ends part way. In the latter case m may
 // be partially overwritten. It does not check whether the bytes read are
 // correct; use IsCorrect for that.
-func (m *Magic) ReadFrom(in gblob.TypedReader) error {
+func (m *Magic) ReadFrom(in *Input) error {
 	return in.ReadBytes(m[:])
 }
 

@@ -2,8 +2,6 @@ package exr
 
 import (
 	"fmt"
-
-	"github.com/mokiat/gblob"
 )
 
 // Box2i is an axis-aligned rectangle of pixels, such as the data window or
@@ -31,7 +29,7 @@ type Box2i struct {
 // The values are not validated, so the maximums can be smaller than the
 // minimums. If in ends early, an error that names the field being read is
 // returned, and the fields read before it are left overwritten.
-func (b *Box2i) ReadFrom(in gblob.TypedReader) error {
+func (b *Box2i) ReadFrom(in *Input) error {
 	xmin, err := in.ReadInt32()
 	if err != nil {
 		return fmt.Errorf("reading min x: %w", err)

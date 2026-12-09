@@ -1,7 +1,5 @@
 package exr
 
-import "github.com/mokiat/gblob"
-
 // AttributeName is the name of an EXR header attribute.
 //
 // In a file, each attribute starts with its name, stored as a null-terminated
@@ -51,8 +49,13 @@ const (
 // The name length is not limited, so a missing terminator causes the rest of
 // in to be read. If in ends before the terminator, an error is returned and
 // n is left unchanged.
-func (n *AttributeName) ReadFrom(in gblob.TypedReader) error {
-	return ReadNullTerminatedString(in, n)
+func (n *AttributeName) ReadFrom(in *Input) error {
+	value, err := in.ReadNullTerminatedString()
+	if err != nil {
+		return err
+	}
+	*n = AttributeName(value)
+	return nil
 }
 
 // AttributeType is the type name of an EXR header attribute, such as "box2i".
@@ -90,6 +93,11 @@ const (
 // The length is not limited, so a missing terminator causes the rest of in to
 // be read. If in ends before the terminator, an error is returned and t is
 // left unchanged.
-func (t *AttributeType) ReadFrom(in gblob.TypedReader) error {
-	return ReadNullTerminatedString(in, t)
+func (t *AttributeType) ReadFrom(in *Input) error {
+	value, err := in.ReadNullTerminatedString()
+	if err != nil {
+		return err
+	}
+	*t = AttributeType(value)
+	return nil
 }

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -22,7 +21,7 @@ var _ = Describe("Version", func() {
 
 		JustBeforeEach(func() {
 			version = exr.Version(-1)
-			err = version.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = version.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a version field followed by more data", func() {

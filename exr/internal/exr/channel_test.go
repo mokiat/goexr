@@ -5,7 +5,6 @@ import (
 	"encoding/binary"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -34,7 +33,7 @@ var _ = Describe("Channel", func() {
 
 		JustBeforeEach(func() {
 			pixelType = exr.PixelType(-1)
-			err = pixelType.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = pixelType.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a known pixel type followed by more data", func() {
@@ -125,7 +124,7 @@ var _ = Describe("Channel", func() {
 				XSampling: -1,
 				YSampling: -1,
 			}
-			err = channel.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = channel.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a channel followed by more data", func() {
@@ -206,7 +205,7 @@ var _ = Describe("Channel", func() {
 			func(linear byte, expected bool) {
 				data := channelBytes("Y", int32(exr.PixelTypeFloat), linear, 1, 1)
 				var channel exr.Channel
-				Expect(channel.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(data)))).To(Succeed())
+				Expect(channel.ReadFrom(exr.InputFromReader(bytes.NewReader(data)))).To(Succeed())
 				Expect(channel.Linear).To(Equal(expected))
 			},
 			Entry("zero", byte(0x00), false),
@@ -218,7 +217,7 @@ var _ = Describe("Channel", func() {
 			func(length int) {
 				data := channelBytes("R", int32(exr.PixelTypeHalf), 0, 1, 1)
 				var channel exr.Channel
-				err := channel.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(data[:length])))
+				err := channel.ReadFrom(exr.InputFromReader(bytes.NewReader(data[:length])))
 				Expect(err).To(HaveOccurred())
 			},
 			Entry("empty input", 0),
@@ -240,7 +239,7 @@ var _ = Describe("Channel", func() {
 
 		JustBeforeEach(func() {
 			list = exr.ChannelList{{Name: "unchanged"}}
-			err = list.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = list.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds channels and a terminator followed by more data", func() {

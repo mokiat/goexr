@@ -6,7 +6,6 @@ import (
 	"io"
 	"math"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -34,7 +33,7 @@ var _ = Describe("Box2i", func() {
 
 		JustBeforeEach(func() {
 			box = exr.Box2i{XMin: 111, YMin: 222, XMax: 333, YMax: 444}
-			err = box.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = box.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a box followed by more data", func() {
@@ -91,7 +90,7 @@ var _ = Describe("Box2i", func() {
 			func(length int, field string, expected exr.Box2i) {
 				data := boxBytes(1, 2, 3, 4)
 				box := exr.Box2i{XMin: 111, YMin: 222, XMax: 333, YMax: 444}
-				err := box.ReadFrom(gblob.NewLittleEndianReader(bytes.NewReader(data[:length])))
+				err := box.ReadFrom(exr.InputFromReader(bytes.NewReader(data[:length])))
 				Expect(err).To(MatchError(ContainSubstring(field)))
 				Expect(box).To(Equal(expected))
 			},

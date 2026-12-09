@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/mokiat/gblob"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -22,7 +21,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			name = "unchanged"
-			err = name.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = name.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a terminated name followed by more data", func() {
@@ -105,7 +104,7 @@ var _ = Describe("Attribute", func() {
 
 		JustBeforeEach(func() {
 			attributeType = "unchanged"
-			err = attributeType.ReadFrom(gblob.NewLittleEndianReader(in))
+			err = attributeType.ReadFrom(exr.InputFromReader(in))
 		})
 
 		When("the input holds a terminated type followed by the attribute size", func() {

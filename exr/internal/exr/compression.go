@@ -2,8 +2,6 @@ package exr
 
 import (
 	"fmt"
-
-	"github.com/mokiat/gblob"
 )
 
 // Compression is the method used to compress the pixel data of an EXR image.
@@ -47,7 +45,7 @@ const (
 //
 // The value is not validated, so it can be outside the known compression
 // methods. If in is empty, io.EOF is returned and c is left unchanged.
-func (c *Compression) ReadFrom(in gblob.TypedReader) error {
+func (c *Compression) ReadFrom(in *Input) error {
 	v, err := in.ReadUint8()
 	if err != nil {
 		return err

@@ -1,9 +1,5 @@
 package exr
 
-import (
-	"github.com/mokiat/gblob"
-)
-
 // SupportedVersionNumber is the only OpenEXR file format version number that
 // this package can decode.
 const SupportedVersionNumber = 2
@@ -20,7 +16,7 @@ type Version int32
 //
 // It returns an error if in holds fewer than four bytes. In that case v is
 // left unchanged.
-func (v *Version) ReadFrom(in gblob.TypedReader) error {
+func (v *Version) ReadFrom(in *Input) error {
 	value, err := in.ReadInt32()
 	if err != nil {
 		return err
