@@ -51,7 +51,7 @@ func (d *uint32PixelData) LineSize() int32 {
 
 func (d *uint32PixelData) ReadLine(in io.Reader, y int32) error {
 	if _, err := io.CopyN(io.Discard, in, int64(d.width)*4); err != nil {
-		return fmt.Errorf("error reading uint32 pixel slice: %w", err)
+		return fmt.Errorf("reading uint32 pixel slice: %w", err)
 	}
 	return nil
 }
@@ -88,7 +88,7 @@ func (d *float16PixelData) ReadLine(in io.Reader, y int32) error {
 	y = (y - d.window.YMin) / d.ySampling
 	offset := y * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
-		return fmt.Errorf("error reading float16 pixel slice: %w", err)
+		return fmt.Errorf("reading float16 pixel slice: %w", err)
 	}
 	return nil
 }
@@ -136,7 +136,7 @@ func (d *float32PixelData) ReadLine(in io.Reader, y int32) error {
 	y = (y - d.window.YMin) / d.ySampling
 	offset := y * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
-		return fmt.Errorf("error reading float32 pixel slice: %w", err)
+		return fmt.Errorf("reading float32 pixel slice: %w", err)
 	}
 	return nil
 }

@@ -35,7 +35,7 @@ func ReadScanLineBlock(in *Input, dataWindow Box2i, compression Compression, dec
 	if (compression != CompressionNone) && (uncompressedSize > dataSize) {
 		var err error
 		if data, err = decompressor.Decompress(data); err != nil {
-			return fmt.Errorf("error decompressing block data: %w", err)
+			return fmt.Errorf("decompressing block data: %w", err)
 		}
 	}
 
@@ -43,7 +43,7 @@ func ReadScanLineBlock(in *Input, dataWindow Box2i, compression Compression, dec
 	for y := yCoordinate; y < yCoordinate+blockHeight; y++ {
 		for _, dataChannel := range dataChannels {
 			if err := dataChannel.ReadLine(dataReader, y); err != nil {
-				return fmt.Errorf("error reading scan line: %w", err)
+				return fmt.Errorf("reading scan line: %w", err)
 			}
 		}
 	}

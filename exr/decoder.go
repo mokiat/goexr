@@ -21,7 +21,7 @@ func DecodeConfig(r io.Reader) (image.Config, error) {
 
 	var magic exr.Magic
 	if err := magic.ReadFrom(in); err != nil {
-		return image.Config{}, fmt.Errorf("error reading magic: %w", err)
+		return image.Config{}, fmt.Errorf("reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
 		return image.Config{}, fmt.Errorf("incorrect magic sequence \"0x%x\"", magic)
@@ -29,7 +29,7 @@ func DecodeConfig(r io.Reader) (image.Config, error) {
 
 	var version exr.Version
 	if err := version.ReadFrom(in); err != nil {
-		return image.Config{}, fmt.Errorf("error reading version: %w", err)
+		return image.Config{}, fmt.Errorf("reading version: %w", err)
 	}
 	if !version.IsSupported() {
 		return image.Config{}, fmt.Errorf("unsupported version %d", version.Number())
@@ -37,7 +37,7 @@ func DecodeConfig(r io.Reader) (image.Config, error) {
 
 	var header exr.Header
 	if err := header.ReadFrom(in); err != nil {
-		return image.Config{}, fmt.Errorf("error reading header: %w", err)
+		return image.Config{}, fmt.Errorf("reading header: %w", err)
 	}
 
 	return image.Config{
@@ -60,7 +60,7 @@ func Decode(r io.Reader) (image.Image, error) {
 
 	var magic exr.Magic
 	if err := magic.ReadFrom(in); err != nil {
-		return nil, fmt.Errorf("error reading magic: %w", err)
+		return nil, fmt.Errorf("reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
 		return nil, fmt.Errorf("incorrect magic sequence \"0x%x\"", magic)
@@ -68,7 +68,7 @@ func Decode(r io.Reader) (image.Image, error) {
 
 	var version exr.Version
 	if err := version.ReadFrom(in); err != nil {
-		return nil, fmt.Errorf("error reading version: %w", err)
+		return nil, fmt.Errorf("reading version: %w", err)
 	}
 	if !version.IsSupported() {
 		return nil, fmt.Errorf("unsupported version %d", version.Number())
@@ -85,7 +85,7 @@ func Decode(r io.Reader) (image.Image, error) {
 
 	var header exr.Header
 	if err := header.ReadFrom(in); err != nil {
-		return nil, fmt.Errorf("error reading header: %w", err)
+		return nil, fmt.Errorf("reading header: %w", err)
 	}
 
 	dataWindow := header.DataWindow
@@ -147,12 +147,12 @@ func Decode(r io.Reader) (image.Image, error) {
 
 	chunkCount := exr.ChunkCount(dataWindow, compression)
 	if err := exr.ReadOffsets(in, chunkCount); err != nil {
-		return nil, fmt.Errorf("error reading offsets: %w", err)
+		return nil, fmt.Errorf("reading offsets: %w", err)
 	}
 
 	for range chunkCount {
 		if err := exr.ReadScanLineBlock(in, dataWindow, compression, decompressor, dataChannels); err != nil {
-			return nil, fmt.Errorf("error reading scan line block: %w", err)
+			return nil, fmt.Errorf("reading scan line block: %w", err)
 		}
 	}
 

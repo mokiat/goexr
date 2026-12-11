@@ -45,13 +45,13 @@ func runApp(source string) error {
 func openEXRConfig(location string) (image.Config, error) {
 	file, err := os.Open(location)
 	if err != nil {
-		return image.Config{}, fmt.Errorf("error opening file %q: %w", location, err)
+		return image.Config{}, fmt.Errorf("opening file %q: %w", location, err)
 	}
 	defer file.Close()
 
 	cfg, err := exr.DecodeConfig(file)
 	if err != nil {
-		return image.Config{}, fmt.Errorf("error decoding exr image config: %w", err)
+		return image.Config{}, fmt.Errorf("decoding exr image config: %w", err)
 	}
 	return cfg, nil
 }
