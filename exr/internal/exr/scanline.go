@@ -3,52 +3,56 @@ package exr
 import (
 	"bytes"
 	"fmt"
-	"io"
 )
 
-func ReadScanLineBlock(in io.Reader, dataWindow Box2i, compression Compression, decompressor Decompressor, dataChannels []PixelData) error {
-	var yCoordinate int32
-	if err := Read(in, &yCoordinate); err != nil {
-		return fmt.Errorf("error reading block y coordinate: %w", err)
+func ReadScanLineBlock(in *Input, dataWindow Box2i, compression Compression, decompressor Decompressor, dataChannels []PixelData) error {
+	yCoordinate, err := in.ReadInt32()
+	if err != nil {
+		return fmt.Errorf("reading block y coordinate: %w", err)
 	}
 
-	var dataSize int32
-	if err := Read(in, &dataSize); err != nil {
-		return fmt.Errorf("error reading block data size: %w", err)
+	if yCoordinate < dataWindow.YMin || yCoordinate > dataWindow.YMax {
+		return fmt.Errorf("block y coordinate (%d) outside data window", yCoordinate)
+	}
+	blockHeight := min(compression.LineCount(), int(dataWindow.YMax)-int(yCoordinate)+1)
+
+	dataSize, err := in.ReadInt32()
+	if err != nil {
+		return fmt.Errorf("reading block data size: %w", err)
 	}
 
-	buffer := &bytes.Buffer{}
-	if _, err := io.CopyN(buffer, in, int64(dataSize)); err != nil {
-		return fmt.Errorf("error reading block data: %w", err)
+	var uncompressedSize int
+	for _, dataChannel := range dataChannels {
+		uncompressedSize += dataChannel.LineSize()
+	}
+	uncompressedSize *= blockHeight
+
+	if dataSize < 0 || int(dataSize) > uncompressedSize {
+		return fmt.Errorf("invalid block data size %d (uncompressed %d)", dataSize, uncompressedSize)
 	}
 
-	blockHeight := int32(compression.LineCount())
-	if dataWindow.YMax-yCoordinate+1 < blockHeight {
-		blockHeight = dataWindow.YMax - yCoordinate + 1
+	data := make([]byte, dataSize)
+	if err := in.ReadBytes(data); err != nil {
+		return fmt.Errorf("reading block data: %w", err)
 	}
 
-	if compression == CompressionZIP {
-		uncompressedSize := int32(0)
-		for _, dataChannel := range dataChannels {
-			uncompressedSize += dataChannel.LineSize()
+	if (compression != CompressionNone) && (uncompressedSize > int(dataSize)) {
+		if data, err = decompressor.Decompress(data); err != nil {
+			return fmt.Errorf("decompressing block data: %w", err)
 		}
-		uncompressedSize *= blockHeight
+		if len(data) != uncompressedSize {
+			return fmt.Errorf("decompressed size %d does not match expected %d", len(data), uncompressedSize)
+		}
+	}
 
-		if uncompressedSize > dataSize {
-			var err error
-			buffer, err = decompressor.Decompress(buffer)
-			if err != nil {
-				return fmt.Errorf("error decompressing block data: %w", err)
+	dataReader := bytes.NewReader(data)
+	for y := int(yCoordinate); y < int(yCoordinate)+blockHeight; y++ {
+		for _, dataChannel := range dataChannels {
+			if err := dataChannel.ReadLine(dataReader, y); err != nil {
+				return fmt.Errorf("reading scan line: %w", err)
 			}
 		}
 	}
 
-	for y := yCoordinate; y < yCoordinate+blockHeight; y++ {
-		for _, dataChannel := range dataChannels {
-			if err := dataChannel.ReadLine(buffer, y); err != nil {
-				return fmt.Errorf("error reading scan line: %w", err)
-			}
-		}
-	}
 	return nil
 }

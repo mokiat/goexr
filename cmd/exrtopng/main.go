@@ -45,13 +45,13 @@ func runApp(source, target string) error {
 func openEXR(location string) (image.Image, error) {
 	file, err := os.Open(location)
 	if err != nil {
-		return nil, fmt.Errorf("error opening file %q: %w", location, err)
+		return nil, fmt.Errorf("opening file %q: %w", location, err)
 	}
 	defer file.Close()
 
 	img, err := exr.Decode(file)
 	if err != nil {
-		return nil, fmt.Errorf("error decoding exr image: %w", err)
+		return nil, fmt.Errorf("decoding exr image: %w", err)
 	}
 	return img, nil
 }
@@ -59,12 +59,12 @@ func openEXR(location string) (image.Image, error) {
 func savePNG(location string, img image.Image) error {
 	file, err := os.Create(location)
 	if err != nil {
-		return fmt.Errorf("error creating file %q: %w", location, err)
+		return fmt.Errorf("creating file %q: %w", location, err)
 	}
 	defer file.Close()
 
 	if err := png.Encode(file, img); err != nil {
-		return fmt.Errorf("error encoding png image: %w", err)
+		return fmt.Errorf("encoding png image: %w", err)
 	}
 	return nil
 }

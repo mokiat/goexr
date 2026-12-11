@@ -16,32 +16,34 @@ func init() {
 // decoding the entire image.
 //
 // This function supports all version 2 EXR images.
-func DecodeConfig(in io.Reader) (image.Config, error) {
+func DecodeConfig(r io.Reader) (image.Config, error) {
+	in := exr.InputFromReader(r)
+
 	var magic exr.Magic
-	if err := exr.ReadMagic(in, &magic); err != nil {
-		return image.Config{}, fmt.Errorf("error reading magic: %w", err)
+	if err := magic.ReadFrom(in); err != nil {
+		return image.Config{}, fmt.Errorf("reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
 		return image.Config{}, fmt.Errorf("incorrect magic sequence \"0x%x\"", magic)
 	}
 
 	var version exr.Version
-	if err := exr.ReadVersion(in, &version); err != nil {
-		return image.Config{}, fmt.Errorf("error reading version: %w", err)
+	if err := version.ReadFrom(in); err != nil {
+		return image.Config{}, fmt.Errorf("reading version: %w", err)
 	}
-	if version.Number() != exr.SupportedVersion {
+	if !version.IsSupported() {
 		return image.Config{}, fmt.Errorf("unsupported version %d", version.Number())
 	}
 
 	var header exr.Header
-	if err := exr.ReadHeader(in, &header); err != nil {
-		return image.Config{}, fmt.Errorf("error reading header: %w", err)
+	if err := header.ReadFrom(in); err != nil {
+		return image.Config{}, fmt.Errorf("reading header: %w", err)
 	}
 
 	return image.Config{
 		ColorModel: RGBAModel,
-		Width:      int(header.DisplayWindow.Width()),
-		Height:     int(header.DisplayWindow.Height()),
+		Width:      header.DisplayWindow.Width(),
+		Height:     header.DisplayWindow.Height(),
 	}, nil
 }
 
@@ -51,25 +53,27 @@ func DecodeConfig(in io.Reader) (image.Config, error) {
 // Only a limited set of EXR image types are supported at the moment.
 // The main restrictions are as follows, though others apply as well:
 //
-// 	- They have to be single-part scan line images.
-// 	- They have to use no compression or zip compression.
-func Decode(in io.Reader) (image.Image, error) {
+//   - They have to be single-part scan line images.
+//   - They have to use no compression or zip compression.
+func Decode(r io.Reader) (image.Image, error) {
+	in := exr.InputFromReader(r)
+
 	var magic exr.Magic
-	if err := exr.ReadMagic(in, &magic); err != nil {
-		return nil, fmt.Errorf("error reading magic: %w", err)
+	if err := magic.ReadFrom(in); err != nil {
+		return nil, fmt.Errorf("reading magic: %w", err)
 	}
 	if !magic.IsCorrect() {
 		return nil, fmt.Errorf("incorrect magic sequence \"0x%x\"", magic)
 	}
 
 	var version exr.Version
-	if err := exr.ReadVersion(in, &version); err != nil {
-		return nil, fmt.Errorf("error reading version: %w", err)
+	if err := version.ReadFrom(in); err != nil {
+		return nil, fmt.Errorf("reading version: %w", err)
 	}
-	if version.Number() != exr.SupportedVersion {
+	if !version.IsSupported() {
 		return nil, fmt.Errorf("unsupported version %d", version.Number())
 	}
-	if version.HasFlag(exr.FlagSingleTile) {
+	if version.HasFlag(exr.FlagTiled) {
 		return nil, fmt.Errorf("tiled format not supported")
 	}
 	if version.HasFlag(exr.FlagNonImage) {
@@ -80,8 +84,8 @@ func Decode(in io.Reader) (image.Image, error) {
 	}
 
 	var header exr.Header
-	if err := exr.ReadHeader(in, &header); err != nil {
-		return nil, fmt.Errorf("error reading header: %w", err)
+	if err := header.ReadFrom(in); err != nil {
+		return nil, fmt.Errorf("reading header: %w", err)
 	}
 
 	dataWindow := header.DataWindow
@@ -99,10 +103,7 @@ func Decode(in io.Reader) (image.Image, error) {
 		return nil, fmt.Errorf("unsupported line order %q", lineOrder)
 	}
 
-	var (
-		decompressor exr.Decompressor
-	)
-
+	var decompressor exr.Decompressor
 	compression := header.Compression
 	switch compression {
 	case exr.CompressionNone:
@@ -133,33 +134,32 @@ func Decode(in io.Reader) (image.Image, error) {
 			return nil, fmt.Errorf("unsupported channel pixel type %q", channel.PixelType)
 		}
 		switch channel.Name {
-		case "R":
+		case exr.ChannelNameRed:
 			dataChannelR = dataChannels[i]
-		case "G":
+		case exr.ChannelNameGreen:
 			dataChannelG = dataChannels[i]
-		case "B":
+		case exr.ChannelNameBlue:
 			dataChannelB = dataChannels[i]
-		case "A":
+		case exr.ChannelNameAlpha:
 			dataChannelA = dataChannels[i]
 		}
 	}
 
 	chunkCount := exr.ChunkCount(dataWindow, compression)
-
 	if err := exr.ReadOffsets(in, chunkCount); err != nil {
-		return nil, fmt.Errorf("error reading offsets: %w", err)
+		return nil, fmt.Errorf("reading offsets: %w", err)
 	}
 
-	for i := 0; i < chunkCount; i++ {
+	for range chunkCount {
 		if err := exr.ReadScanLineBlock(in, dataWindow, compression, decompressor, dataChannels); err != nil {
-			return nil, fmt.Errorf("error reading scan line block: %w", err)
+			return nil, fmt.Errorf("reading scan line block: %w", err)
 		}
 	}
 
 	return &RGBAImage{
 		rect: image.Rect(
 			int(displayWindow.XMin), int(displayWindow.YMin),
-			int(displayWindow.XMax+1), int(displayWindow.YMax+1),
+			int(displayWindow.XMax)+1, int(displayWindow.YMax)+1,
 		),
 		channelR: dataChannelR,
 		channelG: dataChannelG,
