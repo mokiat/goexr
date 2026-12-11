@@ -8,8 +8,8 @@ import (
 )
 
 type PixelData interface {
-	LineSize() int32
-	ReadLine(in io.Reader, y int32) error
+	LineSize() int
+	ReadLine(in io.Reader, y int) error
 	Float32(x, y int) float32
 }
 
@@ -23,11 +23,11 @@ type nopPixelData struct {
 	value float32
 }
 
-func (d *nopPixelData) LineSize() int32 {
+func (d *nopPixelData) LineSize() int {
 	return 0
 }
 
-func (d *nopPixelData) ReadLine(in io.Reader, y int32) error {
+func (d *nopPixelData) ReadLine(in io.Reader, y int) error {
 	return fmt.Errorf("cannot read into nop pixel data")
 }
 
@@ -45,11 +45,11 @@ type uint32PixelData struct {
 	width int32
 }
 
-func (d *uint32PixelData) LineSize() int32 {
-	return d.width * 4
+func (d *uint32PixelData) LineSize() int {
+	return int(d.width) * 4
 }
 
-func (d *uint32PixelData) ReadLine(in io.Reader, y int32) error {
+func (d *uint32PixelData) ReadLine(in io.Reader, y int) error {
 	if _, err := io.CopyN(io.Discard, in, int64(d.width)*4); err != nil {
 		return fmt.Errorf("reading uint32 pixel slice: %w", err)
 	}
@@ -78,15 +78,15 @@ type float16PixelData struct {
 	pixels    []float16.Float16
 }
 
-func (d *float16PixelData) LineSize() int32 {
+func (d *float16PixelData) LineSize() int {
 	width := int32(d.window.Width()) / d.xSampling
-	return width * 2
+	return int(width) * 2
 }
 
-func (d *float16PixelData) ReadLine(in io.Reader, y int32) error {
+func (d *float16PixelData) ReadLine(in io.Reader, y int) error {
 	width := int32(d.window.Width()) / d.xSampling
-	y = (y - d.window.YMin) / d.ySampling
-	offset := y * width
+	newY := (int32(y) - d.window.YMin) / d.ySampling
+	offset := newY * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
 		return fmt.Errorf("reading float16 pixel slice: %w", err)
 	}
@@ -126,15 +126,15 @@ type float32PixelData struct {
 	pixels    []float32
 }
 
-func (d *float32PixelData) LineSize() int32 {
+func (d *float32PixelData) LineSize() int {
 	width := int32(d.window.Width()) / d.xSampling
-	return width * 4
+	return int(width) * 4
 }
 
-func (d *float32PixelData) ReadLine(in io.Reader, y int32) error {
+func (d *float32PixelData) ReadLine(in io.Reader, y int) error {
 	width := int32(d.window.Width()) / d.xSampling
-	y = (y - d.window.YMin) / d.ySampling
-	offset := y * width
+	newY := (int32(y) - d.window.YMin) / d.ySampling
+	offset := newY * width
 	if err := Read(in, d.pixels[offset:offset+width:offset+width]); err != nil {
 		return fmt.Errorf("reading float32 pixel slice: %w", err)
 	}
