@@ -151,7 +151,7 @@ func Decode(r io.Reader) (image.Image, error) {
 	}
 
 	for range chunkCount {
-		if err := exr.ReadScanLineBlock(r, dataWindow, compression, decompressor, dataChannels); err != nil {
+		if err := exr.ReadScanLineBlock(in, dataWindow, compression, decompressor, dataChannels); err != nil {
 			return nil, fmt.Errorf("error reading scan line block: %w", err)
 		}
 	}
