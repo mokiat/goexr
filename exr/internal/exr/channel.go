@@ -48,6 +48,26 @@ func (t PixelType) String() string {
 	}
 }
 
+// Names that OpenEXR uses by convention for the channels of an RGBA image.
+//
+// Names are case sensitive. Channels in a layer carry the layer name as a
+// prefix, such as "diffuse.R", and so do not match these names.
+const (
+	// ChannelNameRed is the name of the red channel.
+	ChannelNameRed = "R"
+
+	// ChannelNameGreen is the name of the green channel.
+	ChannelNameGreen = "G"
+
+	// ChannelNameBlue is the name of the blue channel.
+	ChannelNameBlue = "B"
+
+	// ChannelNameAlpha is the name of the alpha channel. By OpenEXR
+	// convention, the red, green and blue samples of an image with alpha are
+	// premultiplied by it.
+	ChannelNameAlpha = "A"
+)
+
 // Channel describes one channel of an EXR image, as stored in the channels
 // header attribute.
 type Channel struct {

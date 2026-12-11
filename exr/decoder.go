@@ -103,10 +103,7 @@ func Decode(r io.Reader) (image.Image, error) {
 		return nil, fmt.Errorf("unsupported line order %q", lineOrder)
 	}
 
-	var (
-		decompressor exr.Decompressor
-	)
-
+	var decompressor exr.Decompressor
 	compression := header.Compression
 	switch compression {
 	case exr.CompressionNone:
@@ -137,24 +134,23 @@ func Decode(r io.Reader) (image.Image, error) {
 			return nil, fmt.Errorf("unsupported channel pixel type %q", channel.PixelType)
 		}
 		switch channel.Name {
-		case "R":
+		case exr.ChannelNameRed:
 			dataChannelR = dataChannels[i]
-		case "G":
+		case exr.ChannelNameGreen:
 			dataChannelG = dataChannels[i]
-		case "B":
+		case exr.ChannelNameBlue:
 			dataChannelB = dataChannels[i]
-		case "A":
+		case exr.ChannelNameAlpha:
 			dataChannelA = dataChannels[i]
 		}
 	}
 
 	chunkCount := exr.ChunkCount(dataWindow, compression)
-
 	if err := exr.ReadOffsets(in, chunkCount); err != nil {
 		return nil, fmt.Errorf("error reading offsets: %w", err)
 	}
 
-	for i := 0; i < chunkCount; i++ {
+	for range chunkCount {
 		if err := exr.ReadScanLineBlock(r, dataWindow, compression, decompressor, dataChannels); err != nil {
 			return nil, fmt.Errorf("error reading scan line block: %w", err)
 		}
@@ -163,7 +159,7 @@ func Decode(r io.Reader) (image.Image, error) {
 	return &RGBAImage{
 		rect: image.Rect(
 			int(displayWindow.XMin), int(displayWindow.YMin),
-			int(displayWindow.XMax+1), int(displayWindow.YMax+1),
+			int(displayWindow.XMax)+1, int(displayWindow.YMax)+1,
 		),
 		channelR: dataChannelR,
 		channelG: dataChannelG,
